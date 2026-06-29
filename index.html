@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人记账应用</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="app-layout">
+            <!-- 左侧边栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>功能菜单</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <button id="home-btn" class="sidebar-btn">
+                        <span class="btn-icon">🏠</span>
+                        <span class="btn-text">首页</span>
+                    </button>
+                    <button id="add-record-btn" class="sidebar-btn">
+                        <span class="btn-icon">+</span>
+                        <span class="btn-text">记一笔</span>
+                    </button>
+                    <div class="sidebar-dropdown">
+                        <button id="view-details-btn" class="sidebar-btn dropdown-toggle">
+                            <span class="btn-icon">📋</span>
+                            <span class="btn-text">账本</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="dropdown-menu" id="ledger-menu">
+                            <!-- 账本选项将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    <button id="show-bill-details-btn" class="sidebar-btn">
+                        <span class="btn-icon">📄</span>
+                        <span class="btn-text">账单详情</span>
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <button id="import-btn" class="sidebar-btn export-btn">
+                        <span class="btn-icon">📥</span>
+                        <span class="btn-text">导入账单</span>
+                    </button>
+                    <button id="export-btn-sidebar" class="sidebar-btn export-btn">
+                        <span class="btn-icon">📤</span>
+                        <span class="btn-text">导出数据</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 主内容区 -->
+            <div class="main-content">
+                <header>
+                    <h1>个人记账应用</h1>
+                    <div class="date-nav">
+                        <div class="date-display">
+                            <span id="current-year-month">2026年4月</span>
+                        </div>
+                    </div>
+                </header>
+
+                <main id="main-view">
+                    <div class="main-header">
+                        <h2>财务概览</h2>
+                        <button id="delete-all-btn" class="delete-all-global-btn">删除全部账单</button>
+                    </div>
+                    <!-- 统计区域 -->
+                    <section class="stats-section">
+                        <div class="stats-container">
+                            <div class="stat-card month-card">
+                                <div class="stat-card-header">
+                                    <h3>本月收支</h3>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-core-data">
+                                        <div class="stat-core-item">
+                                            <span class="stat-core-label">当前结余</span>
+                                            <span class="stat-core-value" id="month-balance">¥0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-detail-data">
+                                        <div class="stat-detail-item">
+                                            <span class="stat-detail-label">收入</span>
+                                            <span class="stat-detail-value income-text" id="month-income">¥0.00</span>
+                                        </div>
+                                        <div class="stat-detail-item">
+                                            <span class="stat-detail-label">支出</span>
+                                            <span class="stat-detail-value expense-text" id="month-expense">¥0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="stat-card year-card">
+                                <div class="stat-card-header">
+                                    <h3>本年收支</h3>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-core-data">
+                                        <div class="stat-core-item">
+                                            <span class="stat-core-label">当前结余</span>
+                                            <span class="stat-core-value" id="year-balance">¥0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-detail-data">
+                                        <div class="stat-detail-item">
+                                            <span class="stat-detail-label">收入</span>
+                                            <span class="stat-detail-value income-text" id="year-income">¥0.00</span>
+                                        </div>
+                                        <div class="stat-detail-item">
+                                            <span class="stat-detail-label">支出</span>
+                                            <span class="stat-detail-value expense-text" id="year-expense">¥0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="stat-card total-card">
+                                <div class="stat-card-header">
+                                    <h3>总收支</h3>
+                                </div>
+                                <div class="stat-card-content">
+                                    <div class="stat-core-data">
+                                        <div class="stat-core-item">
+                                            <span class="stat-core-label">总盈余</span>
+                                            <span class="stat-core-value" id="total-balance">¥0.00</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-detail-data">
+                                        <div class="stat-detail-item">
+                                            <span class="stat-detail-label">总收入</span>
+                                            <span class="stat-detail-value income-text" id="total-income">¥0.00</span>
+                                        </div>
+                                        <div class="stat-detail-item">
+                                            <span class="stat-detail-label">总支出</span>
+                                            <span class="stat-detail-value expense-text" id="total-expense">¥0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 图表区域 -->
+                    <section class="charts-section">
+                        <h2>数据可视化</h2>
+                        <div class="charts-container">
+                            <div class="chart-card">
+                                <h3>支出分类占比</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="expense-pie-chart"></canvas>
+                                    <div class="chart-loading" id="pie-loading">加载中...</div>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <h3>当月每日收支趋势</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="month-trend-line-chart"></canvas>
+                                    <div class="chart-loading" id="month-trend-loading">加载中...</div>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <h3>当年收支对比</h3>
+                                <div class="chart-wrapper">
+                                    <canvas id="year-trend-line-chart"></canvas>
+                                    <div class="chart-loading" id="year-trend-loading">加载中...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+
+                <!-- 账本页面 -->
+                <main id="details-view" class="details-page">
+                    <div class="details-header">
+                        <h2>账本</h2>
+                        <div class="current-bookmark" id="current-bookmark">当前：-</div>
+                        <div class="details-actions">
+                            <button id="back-btn" class="back-btn">返回概览</button>
+                            <button id="export-btn" class="export-btn">导出数据</button>
+                        </div>
+                    </div>
+                    <div class="details-filters">
+                        <div class="search-box">
+                            <input type="text" id="search-input" placeholder="搜索备注或分类...">
+                        </div>
+                        <div class="filter-group">
+                            <label>类型</label>
+                            <select id="filter-type">
+                                <option value="">全部</option>
+                                <option value="income">收入</option>
+                                <option value="expense">支出</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>分类</label>
+                            <select id="filter-category">
+                                <option value="">全部</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>排序</label>
+                            <select id="sort-by">
+                                <option value="date-desc">日期（最新）</option>
+                                <option value="date-asc">日期（最早）</option>
+                                <option value="amount-desc">金额（最高）</option>
+                                <option value="amount-asc">金额（最低）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="details-table-container">
+                        <table class="details-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="date">日期 <span class="sort-icon">↕</span></th>
+                                    <th data-sort="type">类型 <span class="sort-icon">↕</span></th>
+                                    <th data-sort="category">分类 <span class="sort-icon">↕</span></th>
+                                    <th data-sort="amount">金额 <span class="sort-icon">↕</span></th>
+                                    <th>备注</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="details-table-body">
+                                <!-- 数据将通过JavaScript动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="empty-details" class="empty-state" style="display: none;">
+                        <div class="empty-icon">📭</div>
+                        <p>暂无账目记录</p>
+                    </div>
+                    <div class="pagination" id="pagination">
+                        <button id="prev-page">上一页</button>
+                        <span class="page-info" id="page-info">第 1 页，共 1 页</span>
+                        <button id="next-page">下一页</button>
+                    </div>
+                </main>
+
+                <!-- 账单详情页面 -->
+                <main id="bill-detail-view" class="bill-detail-page">
+                    <div class="bill-detail-header">
+                        <h2>账单详情</h2>
+                    </div>
+                    <div class="bill-detail-content" id="bill-detail-view-content">
+                        <!-- 账单详情将通过JavaScript动态生成 -->
+                    </div>
+                </main>
+
+                <footer>
+                    <p>个人记账应用 - 数据仅存储在本地浏览器</p>
+                </footer>
+            </div>
+        </div>
+
+        <!-- 记一笔弹窗 -->
+        <div id="add-record-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>记一笔</h2>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="continuous-record" name="continuous-record">
+                        连续记账
+                    </label>
+                </div>
+                <div class="modal-body">
+                    <div class="form-actions">
+                        <button type="button" id="cancel-record" class="cancel-btn">取消</button>
+                        <button type="button" id="save-record" class="submit-btn">保存账单</button>
+                    </div>
+                    <form id="expense-form">
+                        <div class="form-group">
+                            <label for="date">日期:</label>
+                            <input type="date" id="date" name="date" min="2000-01-01" max="2100-12-31" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">金额:</label>
+                            <input type="text" id="amount" name="amount" placeholder="请输入金额：正值为收入，负值为支出" required autocomplete="off">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="display: none;">
+                                <label>类型:</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="type" value="income" checked> 收入</label>
+                                    <label><input type="radio" name="type" value="expense"> 支出</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">分类:</label>
+                                <select id="category" name="category" required>
+                                    <!-- 分类选项将通过JavaScript动态生成 -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="remark">备注:</label>
+                            <textarea id="remark" name="remark" maxlength="200" placeholder="可选，最多200字"></textarea>
+                        </div>
+                    </form>
+                    <div id="add-tags-panel" class="tags-panel">
+                        <div class="tags-panel-header">
+                            <span>快捷备注</span>
+                            <!-- 分类筛选按钮已隐藏 -->
+                            <select id="add-remark-category-filter" class="category-filter-select" style="display: none; margin-left: auto; font-size: 11px; padding: 2px 4px; border: 1px solid #dee2e6; border-radius: 4px; background: white;">
+                                <option value="">全部分类</option>
+                            </select>
+                        </div>
+                        <div class="tags-panel-list" id="add-tags-panel-list">
+                            <!-- 标签将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 账单详情模态窗口 -->
+        <div id="bill-detail-modal" class="modal">
+            <div class="modal-content bill-detail-modal-content">
+                <div class="modal-header">
+                    <h2>账单详情</h2>
+                    <button id="close-bill-detail" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body" id="bill-detail-content">
+                    <!-- 账单详情将通过JavaScript动态生成 -->
+                </div>
+                <div class="modal-footer">
+                    <button id="close-bill-detail-btn" class="cancel-btn">关闭</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 编辑账单弹窗 -->
+        <div id="edit-bill-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>编辑账单</h2>
+                    <button id="close-edit-bill" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-bill-form" class="form-container">
+                        <div class="form-group">
+                            <label for="edit-date">日期:</label>
+                            <input type="date" id="edit-date" name="date" min="2000-01-01" max="2100-12-31" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-amount">金额:</label>
+                            <input type="text" id="edit-amount" name="amount" placeholder="请输入金额：正值为收入，负值为支出" required>
+                            <div id="edit-amount-error" class="field-error" style="display: none;"></div>
+                        </div>
+                        <div class="form-group type-group visually-hidden">
+                            <label>类型:</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="type" value="income" checked> 收入</label>
+                                <label><input type="radio" name="type" value="expense"> 支出</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-category">分类:</label>
+                            <select id="edit-category" name="category" required>
+                                <!-- 选项将通过JavaScript动态生成 -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-remark">备注:</label>
+                            <textarea id="edit-remark" name="remark" rows="3" placeholder="请输入备注（可选）"></textarea>
+                        </div>
+                        <input type="hidden" id="edit-record-id" name="recordId">
+                    </form>
+                    <div id="tags-panel" class="tags-panel">
+                        <div class="tags-panel-header">
+                            <span>快捷备注</span>
+                            <!-- 分类筛选按钮已隐藏 -->
+                            <select id="remark-category-filter" class="category-filter-select" style="display: none;">
+                                <option value="">全部分类</option>
+                            </select>
+                        </div>
+                        <div class="tags-panel-list" id="tags-panel-list">
+                            <!-- 标签将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-edit-bill" class="cancel-btn">取消</button>
+                    <button type="button" id="save-edit-bill" class="submit-btn">保存修改</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 批量修改弹窗 -->
+        <div id="batch-edit-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>批量修改账单</h2>
+                    <button id="close-batch-edit" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="batch-edit-form" class="form-container">
+                        <div class="form-group">
+                            <label for="batch-date">日期:</label>
+                            <input type="date" id="batch-date" name="date" min="2000-01-01" max="2100-12-31">
+                        </div>
+                        <div class="form-group">
+                            <label for="batch-remark">备注:</label>
+                            <textarea id="batch-remark" name="remark" rows="3" placeholder="请输入备注（可选，最多200字）" maxlength="200"></textarea>
+                        </div>
+                        <div class="form-group" style="padding: 10px; background-color: #f8f9fa; border-radius: 4px;">
+                            <span style="color: #6c757d; font-size: 0.9rem;">
+                                <strong>提示：</strong>仅填写需要修改的字段，未填写的字段保持原值不变。
+                            </span>
+                        </div>
+                    </form>
+                    <div id="batch-tags-panel" class="tags-panel">
+                        <div class="tags-panel-header">快捷备注</div>
+                        <div class="tags-panel-list" id="batch-tags-panel-list">
+                            <!-- 标签将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancel-batch-edit" class="cancel-btn">取消</button>
+                    <button type="button" id="save-batch-edit" class="submit-btn">确认修改</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导入数据弹窗 -->
+        <div id="import-modal" class="modal">
+            <div class="modal-content import-modal-content">
+                <div class="modal-header">
+                    <h2>导入账单</h2>
+                    <button id="close-import-modal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <!-- 步骤指示器 -->
+                    <div class="import-steps">
+                        <div class="step active" data-step="1">
+                            <span class="step-number">1</span>
+                            <span class="step-text">选择文件</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="2">
+                            <span class="step-number">2</span>
+                            <span class="step-text">字段映射</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="3">
+                            <span class="step-number">3</span>
+                            <span class="step-text">导入结果</span>
+                        </div>
+                    </div>
+
+                    <!-- 步骤1：文件上传 -->
+                    <div class="import-step-content active" id="import-step-1">
+                        <div class="file-upload-area" id="file-upload-area">
+                            <div class="file-upload-icon">📁</div>
+                            <div class="file-upload-text">点击选择Excel文件或拖拽文件到此处</div>
+                            <div class="file-upload-hint">支持 .xlsx、.xls 格式</div>
+                            <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display: none;">
+                        </div>
+                        <div class="file-info" id="file-info" style="display: none;">
+                            <span class="file-name"></span>
+                            <span class="file-size"></span>
+                        </div>
+                    </div>
+
+                    <!-- 步骤2：字段映射 -->
+                    <div class="import-step-content" id="import-step-2">
+                        <div class="mapping-info">
+                            <p>请将Excel表格中的列与系统字段进行映射：</p>
+                        </div>
+                        <div class="mapping-config" id="mapping-config">
+                            <!-- 动态生成映射配置 -->
+                        </div>
+                        <div class="preview-info">
+                            <h4>数据预览（前3条）：</h4>
+                            <div class="preview-table-container">
+                                <table class="preview-table">
+                                    <thead id="preview-table-head"></thead>
+                                    <tbody id="preview-table-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 步骤3：导入结果 -->
+                    <div class="import-step-content" id="import-step-3">
+                        <div class="import-result-summary" id="import-result-summary">
+                            <div class="result-icon success">✓</div>
+                            <div class="result-text">
+                                <h3>导入完成</h3>
+                                <p>成功导入 <span id="import-success-count">0</span> 条记录</p>
+                                <p>失败 <span id="import-fail-count">0</span> 条记录</p>
+                            </div>
+                        </div>
+                        <div class="import-fail-list" id="import-fail-list" style="display: none;">
+                            <h4>失败记录：</h4>
+                            <div class="fail-records-container">
+                                <table class="fail-records-table">
+                                    <thead>
+                                        <tr>
+                                            <th>行号</th>
+                                            <th>数据</th>
+                                            <th>失败原因</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fail-records-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="import-prev-btn" class="cancel-btn" style="display: none;">上一步</button>
+                    <button type="button" id="import-next-btn" class="submit-btn" disabled>下一步</button>
+                    <button type="button" id="import-confirm-btn" class="submit-btn" style="display: none;">确认导入</button>
+                    <button type="button" id="import-close-btn" class="cancel-btn" style="display: none;">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
